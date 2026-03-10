@@ -2,119 +2,110 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>QUANTUM_NEXUS // HUE_DRIFT_GUARDIAN</title>
+    <title>LILITH // DEEP_VOID_V13.5</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <style>
-        :root { --void: #020202; --hue-speed: 15s; }
-        body, html { margin: 0; padding: 0; overflow: hidden; background: var(--void); color: #0ff; font-family: 'JetBrains Mono', monospace; }
+        :root { --bg: #010101; --accent: #9d00ff; }
+        body, html { margin: 0; padding: 0; overflow: hidden; background: var(--bg); font-family: 'JetBrains Mono', monospace; }
         
-        /* HUE DRIFT ENGINE */
-        .hue-drift-bg {
-            position: absolute; inset: 0; z-index: 0;
-            background: linear-gradient(45deg, #0f0b1e, #1a0b2e, #0b1a2e, #0f0b1e);
-            background-size: 400% 400%;
-            animation: drift var(--hue-speed) ease infinite;
+        /* PARALLAX VIBE UI */
+        .glass { 
+            background: rgba(0, 0, 0, 0.6); 
+            border: 1px solid rgba(157, 0, 255, 0.2); 
+            backdrop-filter: blur(12px); 
+            box-shadow: 0 0 30px rgba(0,0,0,0.5);
+            transition: opacity 0.5s ease;
         }
-        @keyframes drift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
-
-        /* UI LAYERS */
-        .glass { background: rgba(5, 5, 10, 0.85); border: 1px solid rgba(157, 0, 255, 0.4); backdrop-filter: blur(15px); }
-        .draggable { cursor: grab; pointer-events: auto; position: absolute; }
+        .interactive { pointer-events: auto; }
+        .draggable { cursor: grab; position: absolute; z-index: 100; }
         .draggable:active { cursor: grabbing; }
 
-        /* DATADOT PERSISTENCE */
-        .datadot { width: 6px; height: 6px; background: #00ff41; border-radius: 50%; display: inline-block; box-shadow: 0 0 10px #00ff41; }
-        
-        /* ABSORB VOID RENDER */
-        #canvas-render { position: absolute; inset: 0; z-index: 1; mix-blend-mode: screen; }
+        #ui-root { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
     </style>
 </head>
 <body>
-    <div class="hue-drift-bg"></div>
     <div id="canvas-render"></div>
 
-    <div class="relative z-10 p-6 h-screen flex flex-col justify-between pointer-events-none">
-        <div class="flex justify-between items-start">
-            <div class="glass p-6 w-96 border-l-4 border-purple-600 interactive shadow-2xl">
-                <h1 class="text-3xl font-black italic tracking-tighter text-white">QUANTUM_HUB</h1>
-                <div class="text-[10px] text-purple-400 mt-1 font-bold uppercase tracking-widest">OpenWrt Secure Access // TDOC_LINKED</div>
-                
-                <div class="mt-6 space-y-2">
-                    <button class="w-full text-left text-[9px] border border-purple-500/30 p-2 hover:bg-purple-500/20 interactive">GATEWAY_CONTROL [192.168.1.1]</button>
-                    <button class="w-full text-left text-[9px] border border-cyan-500/30 p-2 hover:bg-cyan-500/20 interactive">DEVELOPMENT_SHELL [SSH_PENDING]</button>
-                </div>
-            </div>
-
-            <div class="glass p-4 text-[9px] border-cyan-500 text-cyan-400 interactive">
-                // NETWORK_LOCK_PAGE<br>
-                <span class="datadot mt-2"></span> DATA_DOT: PERSISTENT
+    <div id="ui-root">
+        <div class="p-8">
+            <div class="glass interactive p-4 border-l-2 border-purple-500 w-72">
+                <h1 class="text-xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">VIA_LILITH_ENGINE_V10</h1>
+                <div class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Status: Deep_Space_Drift</div>
             </div>
         </div>
 
-        <div id="pdf-node" class="glass draggable p-3 w-80 h-96 interactive" style="top: 20%; right: 10%;">
-            <div class="flex justify-between items-center mb-2 border-b border-white/10 pb-1">
-                <span class="text-[9px] font-bold uppercase">Polyglot_Reader.ai</span>
-                <input type="file" id="pdf-upload" class="hidden">
-                <label for="pdf-upload" class="text-[8px] bg-white/10 px-2 cursor-pointer">LOAD_DOC</label>
-            </div>
-            <div id="pdf-viewer" class="w-full h-full overflow-y-auto bg-black/40 p-2 text-[10px] text-gray-400">
-                Drop Local PDF to Render in 3D Space...
+        <div id="quantum-hub" class="glass draggable interactive p-4 w-64 top-40 left-8">
+            <div class="text-[10px] font-bold text-cyan-400 mb-3 uppercase tracking-tighter">// QUANTUM_HUB</div>
+            <div class="space-y-2">
+                <div class="text-[9px] border border-white/10 p-2 hover:bg-white/5 cursor-pointer">OPENWRT_PORTAL</div>
+                <div class="text-[9px] border border-white/10 p-2 hover:bg-white/5 cursor-pointer">NEXUS_BETA_ACCESS</div>
             </div>
         </div>
 
-        <div class="glass p-4 h-32 w-full lg:w-1/2 border-t-2 border-purple-500 interactive">
-            <div class="text-[9px] font-bold text-purple-400 mb-2">// NEXUS_HANDSHAKE</div>
-            <div id="log-stream" class="text-[8px] opacity-60 overflow-y-auto h-20"></div>
+        <div id="pdf-node" class="glass draggable interactive p-4 w-80 h-96 top-20 right-8">
+            <div class="flex justify-between items-center border-b border-white/10 pb-2 mb-2">
+                <span class="text-[9px] font-bold">POLYGLOT_READER.ai</span>
+                <span class="text-[8px] opacity-40">DRAG_PDF_HERE</span>
+            </div>
+            <div class="h-full bg-black/20 rounded flex items-center justify-center text-[10px] text-gray-600 italic">
+                Awaiting Document Absorption...
+            </div>
         </div>
     </div>
 
 <script>
-    // --- ABSORB VOID ENGINE (THREE.JS) ---
+    // --- STARFIELD ENGINE (THE VIBE) ---
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 2000);
     const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.getElementById('canvas-render').appendChild(renderer.domElement);
 
-    const particles = new THREE.Points(
-        new THREE.IcosahedronGeometry(90, 4),
-        new THREE.PointsMaterial({ size: 0.3, color: 0x9d00ff, transparent: true, opacity: 0.6 })
-    );
-    scene.add(particles);
-    camera.position.z = 200;
+    // Deep Space Starfield
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 8000;
+    const pos = new Float32Array(starCount * 3);
+    for(let i=0; i<starCount*3; i++) pos[i] = (Math.random() - 0.5) * 1500;
+    starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const starMat = new THREE.PointsMaterial({size: 0.7, color: 0xffffff, transparent: true, opacity: 0.8});
+    const stars = new THREE.Points(starGeo, starMat);
+    scene.add(stars);
+
+    camera.position.z = 500;
 
     function animate() {
         requestAnimationFrame(animate);
-        particles.rotation.y += 0.001;
+        stars.rotation.y += 0.0003; // Slow drift
+        stars.rotation.x += 0.0001; 
         renderer.render(scene, camera);
     }
     animate();
 
-    // --- DRAGGABLE ENGINE ---
-    const dragNode = document.getElementById('pdf-node');
-    let isDragging = false, offset = [0,0];
-    dragNode.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        offset = [dragNode.offsetLeft - e.clientX, dragNode.offsetTop - e.clientY];
-    });
-    document.addEventListener('mousemove', (e) => {
-        if(isDragging) {
-            dragNode.style.left = (e.clientX + offset[0]) + 'px';
-            dragNode.style.top = (e.clientY + offset[1]) + 'px';
-        }
-    });
-    document.addEventListener('mouseup', () => isDragging = false);
-
-    // --- DATADOT PERSISTENCE ---
-    function log(m) {
-        const s = document.getElementById('log-stream');
-        s.innerHTML += `<div>[${new Date().toLocaleTimeString()}] ${m}</div>`;
-        s.scrollTop = s.scrollHeight;
+    // --- DRAG LOGIC (PERSISTENT ACROSS DRIFT) ---
+    function makeDraggable(el) {
+        let isDragging = false, offset = [0,0];
+        el.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            offset = [el.offsetLeft - e.clientX, el.offsetTop - e.clientY];
+            el.style.opacity = "0.9";
+        });
+        document.addEventListener('mousemove', (e) => {
+            if(isDragging) {
+                el.style.left = (e.clientX + offset[0]) + 'px';
+                el.style.top = (e.clientY + offset[1]) + 'px';
+            }
+        });
+        document.addEventListener('mouseup', () => { isDragging = false; el.style.opacity = "0.6"; });
     }
-    log("Quantum Hub Materialized.");
-    log("OpenWrt Access Point: LOCKED.");
+    makeDraggable(document.getElementById('quantum-hub'));
+    makeDraggable(document.getElementById('pdf-node'));
+
+    window.addEventListener('resize', () => {
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+    });
 </script>
 </body>
 </html>
