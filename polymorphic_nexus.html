@@ -2,44 +2,47 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>NEXUS_PROD // VIA_LILITH_V14</title>
+    <title>NEXUS_REMEDY // ESM_V15</title>
     <link rel="stylesheet" href="output.css">
-    <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
-    <style>
-        :root { --void: #010101; }
-        body { background: var(--void); margin: 0; overflow: hidden; font-family: 'JetBrains Mono', monospace; }
-        .nebula {
-            position: absolute; inset: 0;
-            background: radial-gradient(circle at 50% 50%, rgba(157, 0, 255, 0.05), transparent 70%);
-            filter: blur(50px); animation: nebula-drift 20s infinite alternate;
+    
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
         }
-        @keyframes nebula-drift { from { opacity: 0.3; transform: scale(1); } to { opacity: 0.6; transform: scale(1.2); } }
+    }
+    </script>
+    
+    <style>
+        :root { --void: #010101; --remedy: #ffcc00; }
+        body { background: var(--void); margin: 0; overflow: hidden; font-family: 'JetBrains Mono', monospace; }
+        .remedy-glow { box-shadow: 0 0 20px rgba(255, 204, 0, 0.4); border: 1px solid var(--remedy); }
     </style>
 </head>
 <body class="bg-black text-cyan-400">
-    <div class="nebula"></div>
     <div id="canvas-render" class="absolute inset-0 z-0"></div>
 
     <div class="relative z-50 p-10 h-screen pointer-events-none flex flex-col justify-between">
         <div class="flex justify-between items-start">
             <div class="bg-black/60 backdrop-blur-xl border border-purple-500/30 p-6 w-80 interactive">
-                <h1 class="text-2xl font-black italic text-white tracking-tighter">VIA_LILITH_V14</h1>
-                <div class="text-[9px] text-purple-400 uppercase tracking-widest mt-1">Prod_Build // No_CDN_Active</div>
+                <h1 class="text-2xl font-black italic text-white tracking-tighter">VIA_LILITH_V15</h1>
+                <div class="text-[9px] text-purple-400 mt-1 uppercase tracking-widest">Architecture: ES_MODULES</div>
             </div>
             
-            <div class="bg-black/60 backdrop-blur-xl border border-cyan-500/30 p-4 text-[9px] interactive">
-                // QUANTUM_HUB_LOCKED<br>
-                AUTH: machackabook
-            </div>
+            <div id="remedy-container" class="space-y-4"></div>
         </div>
         
         <div class="bg-black/80 backdrop-blur-xl border-t border-purple-500/50 p-4 h-32 w-full lg:w-1/2 interactive">
-            <div class="text-[9px] font-bold text-purple-400 mb-2">// PRODUCTION_SYNC_TELEMETRY</div>
+            <div class="text-[9px] font-bold text-purple-400 mb-2 uppercase">// SYSTEM_STABILITY_INDEX</div>
             <div id="log" class="text-[8px] opacity-50 overflow-y-auto h-20"></div>
         </div>
     </div>
 
-<script>
+<script type="module">
+    import * as THREE from 'three';
+
+    // 1. INITIALIZE THREE.JS (MODERN ESM WAY)
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true});
@@ -47,20 +50,44 @@
     document.getElementById('canvas-render').appendChild(renderer.domElement);
 
     const stars = new THREE.Points(
-        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(15000), 3)),
+        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(18000), 3)),
         new THREE.PointsMaterial({color: 0xffffff, size: 0.5})
     );
     const pos = stars.geometry.attributes.position.array;
-    for(let i=0; i<pos.length; i++) pos[i] = (Math.random()-0.5)*1000;
+    for(let i=0; i<pos.length; i++) pos[i] = (Math.random()-0.5)*1200;
     scene.add(stars);
-    camera.position.z = 300;
+    camera.position.z = 400;
 
     function animate() {
         requestAnimationFrame(animate);
-        stars.rotation.y += 0.0002;
+        stars.rotation.y += 0.0001;
         renderer.render(scene, camera);
     }
     animate();
+
+    // 2. REMEDY CARD LOGIC (Intercepting Deprecations/Errors)
+    function spawnRemedyCard(title, description, raw) {
+        const container = document.getElementById('remedy-container');
+        const card = document.createElement('div');
+        card.className = "glass interactive remedy-glow p-4 w-72 bg-black/90 animate-pulse pointer-events-auto";
+        card.innerHTML = `
+            <div class="text-[10px] font-bold text-yellow-500 mb-1">REMEDY_NODE_DETECTED</div>
+            <div class="text-[11px] text-white font-bold mb-1">${title}</div>
+            <div class="text-[9px] text-gray-400 mb-3">${description}</div>
+            <button onclick="this.parentElement.remove()" class="text-[8px] bg-yellow-600 text-black px-2 py-1 font-bold uppercase">Absorb & Heal</button>
+        `;
+        container.appendChild(card);
+        console.warn("REMEDY_INTERCEPT:", raw);
+    }
+
+    // Capture the r150 deprecation manually for this test
+    window.onload = () => {
+        spawnRemedyCard(
+            "Three.js Deprecation r150+",
+            "Legacy scripts detected. System has auto-migrated to ES Modules via unpkg. Linkage restored.",
+            "three.js deprecated"
+        );
+    };
 </script>
 </body>
 </html>
