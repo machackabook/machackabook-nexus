@@ -2,110 +2,65 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>LILITH // DEEP_VOID_V13.5</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>NEXUS_PROD // VIA_LILITH_V14</title>
+    <link rel="stylesheet" href="output.css">
     <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
     <style>
-        :root { --bg: #010101; --accent: #9d00ff; }
-        body, html { margin: 0; padding: 0; overflow: hidden; background: var(--bg); font-family: 'JetBrains Mono', monospace; }
-        
-        /* PARALLAX VIBE UI */
-        .glass { 
-            background: rgba(0, 0, 0, 0.6); 
-            border: 1px solid rgba(157, 0, 255, 0.2); 
-            backdrop-filter: blur(12px); 
-            box-shadow: 0 0 30px rgba(0,0,0,0.5);
-            transition: opacity 0.5s ease;
+        :root { --void: #010101; }
+        body { background: var(--void); margin: 0; overflow: hidden; font-family: 'JetBrains Mono', monospace; }
+        .nebula {
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(157, 0, 255, 0.05), transparent 70%);
+            filter: blur(50px); animation: nebula-drift 20s infinite alternate;
         }
-        .interactive { pointer-events: auto; }
-        .draggable { cursor: grab; position: absolute; z-index: 100; }
-        .draggable:active { cursor: grabbing; }
-
-        #ui-root { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+        @keyframes nebula-drift { from { opacity: 0.3; transform: scale(1); } to { opacity: 0.6; transform: scale(1.2); } }
     </style>
 </head>
-<body>
-    <div id="canvas-render"></div>
+<body class="bg-black text-cyan-400">
+    <div class="nebula"></div>
+    <div id="canvas-render" class="absolute inset-0 z-0"></div>
 
-    <div id="ui-root">
-        <div class="p-8">
-            <div class="glass interactive p-4 border-l-2 border-purple-500 w-72">
-                <h1 class="text-xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-500">VIA_LILITH_ENGINE_V10</h1>
-                <div class="text-[8px] text-gray-500 uppercase tracking-widest mt-1">Status: Deep_Space_Drift</div>
+    <div class="relative z-50 p-10 h-screen pointer-events-none flex flex-col justify-between">
+        <div class="flex justify-between items-start">
+            <div class="bg-black/60 backdrop-blur-xl border border-purple-500/30 p-6 w-80 interactive">
+                <h1 class="text-2xl font-black italic text-white tracking-tighter">VIA_LILITH_V14</h1>
+                <div class="text-[9px] text-purple-400 uppercase tracking-widest mt-1">Prod_Build // No_CDN_Active</div>
+            </div>
+            
+            <div class="bg-black/60 backdrop-blur-xl border border-cyan-500/30 p-4 text-[9px] interactive">
+                // QUANTUM_HUB_LOCKED<br>
+                AUTH: machackabook
             </div>
         </div>
-
-        <div id="quantum-hub" class="glass draggable interactive p-4 w-64 top-40 left-8">
-            <div class="text-[10px] font-bold text-cyan-400 mb-3 uppercase tracking-tighter">// QUANTUM_HUB</div>
-            <div class="space-y-2">
-                <div class="text-[9px] border border-white/10 p-2 hover:bg-white/5 cursor-pointer">OPENWRT_PORTAL</div>
-                <div class="text-[9px] border border-white/10 p-2 hover:bg-white/5 cursor-pointer">NEXUS_BETA_ACCESS</div>
-            </div>
-        </div>
-
-        <div id="pdf-node" class="glass draggable interactive p-4 w-80 h-96 top-20 right-8">
-            <div class="flex justify-between items-center border-b border-white/10 pb-2 mb-2">
-                <span class="text-[9px] font-bold">POLYGLOT_READER.ai</span>
-                <span class="text-[8px] opacity-40">DRAG_PDF_HERE</span>
-            </div>
-            <div class="h-full bg-black/20 rounded flex items-center justify-center text-[10px] text-gray-600 italic">
-                Awaiting Document Absorption...
-            </div>
+        
+        <div class="bg-black/80 backdrop-blur-xl border-t border-purple-500/50 p-4 h-32 w-full lg:w-1/2 interactive">
+            <div class="text-[9px] font-bold text-purple-400 mb-2">// PRODUCTION_SYNC_TELEMETRY</div>
+            <div id="log" class="text-[8px] opacity-50 overflow-y-auto h-20"></div>
         </div>
     </div>
 
 <script>
-    // --- STARFIELD ENGINE (THE VIBE) ---
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 2000);
-    const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({alpha: true, antialias: true});
     renderer.setSize(window.innerWidth, window.innerHeight);
     document.getElementById('canvas-render').appendChild(renderer.domElement);
 
-    // Deep Space Starfield
-    const starGeo = new THREE.BufferGeometry();
-    const starCount = 8000;
-    const pos = new Float32Array(starCount * 3);
-    for(let i=0; i<starCount*3; i++) pos[i] = (Math.random() - 0.5) * 1500;
-    starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const starMat = new THREE.PointsMaterial({size: 0.7, color: 0xffffff, transparent: true, opacity: 0.8});
-    const stars = new THREE.Points(starGeo, starMat);
+    const stars = new THREE.Points(
+        new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(15000), 3)),
+        new THREE.PointsMaterial({color: 0xffffff, size: 0.5})
+    );
+    const pos = stars.geometry.attributes.position.array;
+    for(let i=0; i<pos.length; i++) pos[i] = (Math.random()-0.5)*1000;
     scene.add(stars);
-
-    camera.position.z = 500;
+    camera.position.z = 300;
 
     function animate() {
         requestAnimationFrame(animate);
-        stars.rotation.y += 0.0003; // Slow drift
-        stars.rotation.x += 0.0001; 
+        stars.rotation.y += 0.0002;
         renderer.render(scene, camera);
     }
     animate();
-
-    // --- DRAG LOGIC (PERSISTENT ACROSS DRIFT) ---
-    function makeDraggable(el) {
-        let isDragging = false, offset = [0,0];
-        el.addEventListener('mousedown', (e) => {
-            isDragging = true;
-            offset = [el.offsetLeft - e.clientX, el.offsetTop - e.clientY];
-            el.style.opacity = "0.9";
-        });
-        document.addEventListener('mousemove', (e) => {
-            if(isDragging) {
-                el.style.left = (e.clientX + offset[0]) + 'px';
-                el.style.top = (e.clientY + offset[1]) + 'px';
-            }
-        });
-        document.addEventListener('mouseup', () => { isDragging = false; el.style.opacity = "0.6"; });
-    }
-    makeDraggable(document.getElementById('quantum-hub'));
-    makeDraggable(document.getElementById('pdf-node'));
-
-    window.addEventListener('resize', () => {
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-    });
 </script>
 </body>
 </html>
