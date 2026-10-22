@@ -45,7 +45,7 @@ State: DRAFT, not production-verified. Security: INTERNAL. Origin: NEXUS://0.0.0
 python3 tools/gaia_net.py pipeline
 python3 tools/gaia_net.py stage-router
 ```
-All receipts are written locally to network/build/ledger.jsonl and are gitignored.
+Optional live local API: `python3 tools/fabricd.py --port 8877` then GET `http://127.0.0.1:8877/health` and `/routines`. It deliberately binds loopback only until a LAN TLS access gateway is verified. All receipts are written locally to network/build/ledger.jsonl and are gitignored.
 This is real host observation; no interface state is invented.
 
 ## Factory reset vs firmware selection
@@ -67,9 +67,9 @@ ssh -o StrictHostKeyChecking=yes root@192.168.1.1 'GAIA_CONFIRM=NETGEAR_R6080_PH
 # Renew the wired controller DHCP address, re-establish a trusted SSH identity,
 # then verify router board, firewall deny rule and 10.77.10.1 before ACK:
 ssh -o StrictHostKeyChecking=yes -o HostKeyAlias=192.168.1.1 root@10.77.10.1 \
-  'ubus -S call system board; uci -q get firewall.gaia_household_deny.target; touch "$(cat /root/gaia-last-backup-path)/ACK"'
+  '[ "$(ubus -S call system board | jsonfilter -e @.board_name)" = "netgear,r6080" ] && [ "$(uci -q get network.lan.ipaddr)" = "10.77.10.1" ] && [ "$(uci -q get firewall.gaia_household_deny.target)" = "REJECT" ] && touch "$(cat /root/gaia-last-backup-path)/ACK"'
 ```
-The last command touches ACK only after SSH login and a successful shell chain should be manually inspected; do not execute without validating printed board and firewall. The rollback timer restores old network/firewall/DHCP after 180 seconds if ACK is not created. **Keep a local console available.**
+The ACK command checks the board, LAN IP and upstream-deny rule before acknowledging. It remains operator-reviewed; do not execute without verifying the physical cable and routing. The rollback timer restores old network/firewall/DHCP after 180 seconds if ACK is not created. **Keep a local console available.**
 
 ## Multi-uplink rules
 - Multiple network cards do **not** mean independent WAN access.
