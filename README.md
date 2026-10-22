@@ -7,9 +7,9 @@ This is a **working, fail-closed Phase 0/1 implementation**, not a claim that yo
 
 ## Run the wired host audit — one command
 ```bash
-gh repo clone machackabook/machackabook-nexus && cd machackabook-nexus && python3 tools/gaia_net.py pipeline
+gh repo clone machackabook/machackabook-nexus && cd machackabook-nexus && gh pr checkout 1 && python3 -m unittest discover -s tests -v && python3 tools/gaia_net.py pipeline
 ```
-If already cloned: `git pull --ff-only && python3 tools/gaia_net.py pipeline`.
+When PR #1 is merged into main, omit `gh pr checkout 1`. Until then it is required because the source exists on the PR branch, not main.
 
 ## Source-of-truth files
 - `network/site.json` — AT&T household edge, R6080 physical links, 11 target zones, planned device identities.
@@ -20,7 +20,8 @@ If already cloned: `git pull --ff-only && python3 tools/gaia_net.py pipeline`.
 - `network/templates/r6080_phase1.sh` — board-guarded local Phase 1 UCI change with rollback timer.
 - `network/templates/gaia-network-sentinel.service` — Linux always-on observer (optional host installation).
 - `tests/test_gaia_net.py`, `tests/test_fabricd.py` — executable validation and real HTTP loopback tests.
-- `.github/workflows/gaia-network-genesis.yml` — PR proof gates; protected manually started local preparation.
+- `.github/workflows/gaia-network-genesis.yml` — PR proof gates; manually started local preparation.
+- `tools/diagnose_actions.sh`, `docs/REMEDY_ACTIONS_STARTUP.md` — live GitHub Actions startup-failure evidence, no made-up test output.
 
 See [network runbook](docs/NETWORK_RUNBOOK.md) for full wired/firmware/ATT boot sequence.
 
