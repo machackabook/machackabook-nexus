@@ -21,7 +21,16 @@
     "management_ipv4": "10.77.10.1",
     "upstream_reserved_ipv4": "192.168.1.2",
     "initial_mode": "isolated_mgmt_only",
-    "vlan_stage": "blocked_pending_managed_switch_and_port_mapping"
+    "vlan_stage": "blocked_pending_managed_switch_and_port_mapping",
+    "bootstrap_sequence": [
+      "ATT_gateway_household_online",
+      "R6080_WAN_unplugged",
+      "direct_wired_controller",
+      "OpenWrt_board_verified",
+      "change_LAN_10.77.10.1_and_ACK",
+      "connect_ATT_WAN",
+      "verify_WAN_DHCP_and_protected_firewall"
+    ]
   },
   "protected": [
     {
@@ -45,13 +54,16 @@
       "device": "ATT-FIBER",
       "port": "LAN1",
       "to": "NETGEAR-EDGE:WAN",
-      "required": true
+      "required": true,
+      "connect_after": "r6080_isolated_mgmt_verified",
+      "bootstrapping_state": "DISCONNECTED"
     },
     {
       "device": "NETGEAR-EDGE",
       "port": "LAN1",
       "to": "WIRED-CONTROLLER:ETH",
-      "required": true
+      "required": true,
+      "connect_first": true
     },
     {
       "device": "NETGEAR-EDGE",
