@@ -1,0 +1,24 @@
+[Unit]
+Description=GAIA Network Genesis local-first Ethernet/WAN health observer
+Wants=network-online.target
+After=network.target
+ConditionPathExists=/opt/gaia-network/tools/gaia_net.py
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gaia-network
+ExecStart=/usr/bin/python3 /opt/gaia-network/tools/gaia_net.py watch --interval 60
+Restart=always
+RestartSec=20
+DynamicUser=yes
+StateDirectory=gaia-network
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+# network/build must be writable via dedicated service state permissions; otherwise
+# install this sample only after changing BUILD to /var/lib/gaia-network.
+ReadWritePaths=/opt/gaia-network/network/build
+
+[Install]
+WantedBy=multi-user.target
