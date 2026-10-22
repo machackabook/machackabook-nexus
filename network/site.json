@@ -1,0 +1,215 @@
+{
+  "schema": "gaia.network.v1",
+  "release": "0.1.0",
+  "tdoc": "TDOC-GOD-NETWORK-20261022-0001-v1.0",
+  "canonical_origin": "NEXUS://0.0.0",
+  "upstream": {
+    "label": "ATT-FIBER",
+    "expected_gateway": "192.168.1.254",
+    "subnet": "192.168.1.0/24",
+    "mode": "dhcp_until_model_and_reservation_verified",
+    "passthrough": "disabled_until_gateway_model_verified",
+    "verified_model": null
+  },
+  "edge": {
+    "label": "NETGEAR-EDGE",
+    "model": "NETGEAR R6080",
+    "expected_board": "netgear,r6080",
+    "firmware": "openwrt",
+    "firmware_version": "25.12.2",
+    "max_port_mbps": 100,
+    "management_ipv4": "10.77.10.1",
+    "upstream_reserved_ipv4": "192.168.1.2",
+    "initial_mode": "isolated_mgmt_only",
+    "vlan_stage": "blocked_pending_managed_switch_and_port_mapping"
+  },
+  "protected": [
+    {
+      "name": "Hisense household TV",
+      "ip": "192.168.1.20",
+      "mac": null
+    },
+    {
+      "name": "Product RED household iPhone",
+      "ip": "192.168.1.21",
+      "mac": null
+    },
+    {
+      "name": "Household Android phone",
+      "ip": "192.168.1.22",
+      "mac": null
+    }
+  ],
+  "ports": [
+    {
+      "device": "ATT-FIBER",
+      "port": "LAN1",
+      "to": "NETGEAR-EDGE:WAN",
+      "required": true
+    },
+    {
+      "device": "NETGEAR-EDGE",
+      "port": "LAN1",
+      "to": "WIRED-CONTROLLER:ETH",
+      "required": true
+    },
+    {
+      "device": "NETGEAR-EDGE",
+      "port": "LAN2",
+      "to": "MANAGED-SWITCH:UPLINK",
+      "required": false
+    },
+    {
+      "device": "NETGEAR-EDGE",
+      "port": "LAN3",
+      "to": "MAINTENANCE:ETH",
+      "required": false
+    },
+    {
+      "device": "NETGEAR-EDGE",
+      "port": "LAN4",
+      "to": "STAGING:ETH",
+      "required": false
+    }
+  ],
+  "zones": [
+    {
+      "id": 10,
+      "name": "GOD-MGMT",
+      "cidr": "10.77.10.0/24",
+      "gateway": "10.77.10.1",
+      "dhcp": "10.77.10.100-199",
+      "activated": false
+    },
+    {
+      "id": 20,
+      "name": "NEXUS-CORE",
+      "cidr": "10.77.20.0/24",
+      "gateway": "10.77.20.1",
+      "dhcp": "10.77.20.100-199",
+      "activated": false
+    },
+    {
+      "id": 30,
+      "name": "DEVELOPMENT",
+      "cidr": "10.77.30.0/24",
+      "gateway": "10.77.30.1",
+      "dhcp": "10.77.30.100-229",
+      "activated": false
+    },
+    {
+      "id": 40,
+      "name": "MEDIA-IOT",
+      "cidr": "10.77.40.0/24",
+      "gateway": "10.77.40.1",
+      "dhcp": "10.77.40.100-229",
+      "activated": false
+    },
+    {
+      "id": 50,
+      "name": "GUEST",
+      "cidr": "10.77.50.0/24",
+      "gateway": "10.77.50.1",
+      "dhcp": "10.77.50.100-239",
+      "activated": false
+    },
+    {
+      "id": 60,
+      "name": "PROVISION-PXE",
+      "cidr": "10.77.60.0/24",
+      "gateway": "10.77.60.1",
+      "dhcp": "10.77.60.100-229",
+      "activated": false
+    },
+    {
+      "id": 72,
+      "name": "HAMILTONIAN-FWD",
+      "cidr": "10.77.72.0/23",
+      "gateway": "10.77.72.1",
+      "dhcp": null,
+      "activated": false
+    },
+    {
+      "id": 74,
+      "name": "HAMILTONIAN-REV",
+      "cidr": "10.77.74.0/23",
+      "gateway": "10.77.74.1",
+      "dhcp": null,
+      "activated": false
+    },
+    {
+      "id": 80,
+      "name": "PUBLIC-SOCIAL",
+      "cidr": "10.77.80.0/24",
+      "gateway": "10.77.80.1",
+      "dhcp": "10.77.80.100-229",
+      "activated": false
+    },
+    {
+      "id": 90,
+      "name": "QUARANTINE",
+      "cidr": "10.77.90.0/24",
+      "gateway": "10.77.90.1",
+      "dhcp": "10.77.90.100-239",
+      "activated": false
+    },
+    {
+      "id": 99,
+      "name": "INFRASTRUCTURE",
+      "cidr": "10.77.99.0/24",
+      "gateway": "10.77.99.1",
+      "dhcp": "10.77.99.100-199",
+      "activated": false
+    }
+  ],
+  "devices": [
+    {
+      "id": "nexus://device/a15",
+      "name": "A15-CONTROLLER",
+      "zone": 20,
+      "ip": "10.77.20.15",
+      "status": "PLANNED",
+      "access": "with_owner_approval"
+    },
+    {
+      "id": "nexus://device/gaiaswindow",
+      "name": "GAIASWINDOW",
+      "zone": 20,
+      "ip": "10.77.20.20",
+      "status": "PLANNED",
+      "access": "opt_in_only"
+    },
+    {
+      "id": "nexus://device/chromebook",
+      "name": "CHROMEBOOK",
+      "zone": 30,
+      "ip": "10.77.30.30",
+      "status": "PLANNED",
+      "access": "wired_or_wifi"
+    },
+    {
+      "id": "nexus://device/optiplex7020",
+      "name": "OPTIPLEX-7020",
+      "zone": 60,
+      "ip": "10.77.60.20",
+      "status": "PLANNED",
+      "access": "after_imaging"
+    },
+    {
+      "id": "nexus://device/firestick",
+      "name": "FIRESTICK",
+      "zone": 40,
+      "ip": "10.77.40.20",
+      "status": "PLANNED",
+      "access": "scoped_only"
+    }
+  ],
+  "safety": {
+    "no_public_router_admin": true,
+    "no_upstream_subnet_advertisement": true,
+    "default_interzone": "deny",
+    "never_touch_protected": true,
+    "no_unapproved_firmware_flash": true,
+    "unverified_hardware_must_block_apply": true
+  }
+}
