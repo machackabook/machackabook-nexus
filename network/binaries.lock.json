@@ -1,0 +1,31 @@
+{
+  "schema": "gaia.binary-source.v1",
+  "rules": [
+    "Only use for exact NETGEAR R6080 board",
+    "Verify SHA-256 of download before using",
+    "Never flash automatically",
+    "Factory image uses nmrpflash via DIRECT ETHERNET on supported board",
+    "sysupgrade is only for compatible running OpenWrt",
+    "No third-party mirrors as automatic fallback"
+  ],
+  "artifacts": [
+    {
+      "role": "factory",
+      "version": "25.12.2",
+      "board": "netgear,r6080",
+      "url": "https://downloads.openwrt.org/releases/25.12.2/targets/ramips/mt76x8/openwrt-25.12.2-ramips-mt76x8-netgear_r6080-squashfs-factory.img",
+      "sha256": "8b237aa9b033d2fbdbeb621fd2aeed931433624765e5688d9659b132942be783",
+      "auto_flash": false
+    },
+    {
+      "role": "sysupgrade",
+      "version": "25.12.2",
+      "board": "netgear,r6080",
+      "url": "https://downloads.openwrt.org/releases/25.12.2/targets/ramips/mt76x8/openwrt-25.12.2-ramips-mt76x8-netgear_r6080-squashfs-sysupgrade.bin",
+      "sha256": "e1ca593c18633f15d90e2da9459bc765845e5435cd7d130c776f7eb978133495",
+      "auto_flash": false
+    }
+  ],
+  "checksum_source": "https://downloads.openwrt.org/releases/25.12.2/targets/ramips/mt76x8/sha256sums",
+  "device_docs": "https://openwrt.org/toh/netgear/r6080"
+}
