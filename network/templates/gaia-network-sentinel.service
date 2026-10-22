@@ -1,0 +1,22 @@
+[Unit]
+Description=GAIA Network Genesis local-first Ethernet/WAN health observer
+Wants=network-online.target
+After=network.target
+ConditionPathExists=/opt/gaia-network/tools/gaia_net.py
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/gaia-network
+ExecStart=/usr/bin/python3 /opt/gaia-network/tools/fabricd.py --interval 60
+Restart=always
+RestartSec=20
+DynamicUser=yes
+StateDirectory=gaia-network
+Environment=GAIA_STATE_DIR=/var/lib/gaia-network
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

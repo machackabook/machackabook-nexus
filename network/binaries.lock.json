@@ -1,0 +1,62 @@
+{
+  "schema": "gaia.binary-source.v1",
+  "rules": [
+    "Only use for exact NETGEAR R6080 board",
+    "Verify SHA-256 of download before using",
+    "Never flash automatically",
+    "Factory image uses nmrpflash via DIRECT ETHERNET on supported board",
+    "sysupgrade is only for compatible running OpenWrt",
+    "No third-party mirrors as automatic fallback"
+  ],
+  "artifacts": [
+    {
+      "role": "factory",
+      "version": "25.12.2",
+      "board": "netgear,r6080",
+      "url": "https://downloads.openwrt.org/releases/25.12.2/targets/ramips/mt76x8/openwrt-25.12.2-ramips-mt76x8-netgear_r6080-squashfs-factory.img",
+      "sha256": "8b237aa9b033d2fbdbeb621fd2aeed931433624765e5688d9659b132942be783",
+      "auto_flash": false
+    },
+    {
+      "role": "sysupgrade",
+      "version": "25.12.2",
+      "board": "netgear,r6080",
+      "url": "https://downloads.openwrt.org/releases/25.12.2/targets/ramips/mt76x8/openwrt-25.12.2-ramips-mt76x8-netgear_r6080-squashfs-sysupgrade.bin",
+      "sha256": "e1ca593c18633f15d90e2da9459bc765845e5435cd7d130c776f7eb978133495",
+      "auto_flash": false
+    }
+  ],
+  "checksum_source": "https://downloads.openwrt.org/releases/25.12.2/targets/ramips/mt76x8/sha256sums",
+  "device_docs": "https://openwrt.org/toh/netgear/r6080",
+  "flasher_release": "v0.9.27",
+  "flasher_release_url": "https://github.com/jclehner/nmrpflash/releases/tag/v0.9.27",
+  "flasher_assets": [
+    {
+      "role": "nmrpflash-linux",
+      "platform": "Linux",
+      "arch": "x86_64",
+      "version": "0.9.27",
+      "url": "https://github.com/jclehner/nmrpflash/releases/download/v0.9.27/nmrpflash-0.9.27-linux-x86_64.zip",
+      "sha256": "77f4d3559284367595b63f5f7be8dada25465983e1bbde5afe182abfeb6f4095",
+      "auto_flash": false
+    },
+    {
+      "role": "nmrpflash-windows",
+      "platform": "Windows",
+      "arch": "x86-or-x86_64",
+      "version": "0.9.27",
+      "url": "https://github.com/jclehner/nmrpflash/releases/download/v0.9.27/nmrpflash-0.9.27-win32.zip",
+      "sha256": "d321e9627110353f31cd9b2f8752978510505b655ecc72beac1a7d6b038561d5",
+      "auto_flash": false
+    },
+    {
+      "role": "nmrpflash-macos",
+      "platform": "Darwin",
+      "arch": "platform-supported",
+      "version": "0.9.27",
+      "url": "https://github.com/jclehner/nmrpflash/releases/download/v0.9.27/nmrpflash-0.9.27-macos.zip",
+      "sha256": "f15a19ca4278eddaa5f1c3f07e01285fbf981a0b3350c26e60695e37ff982cbc",
+      "auto_flash": false
+    }
+  ]
+}

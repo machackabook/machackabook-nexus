@@ -1,0 +1,4 @@
+build/
+*.partial
+*.swp
+*.tmp
