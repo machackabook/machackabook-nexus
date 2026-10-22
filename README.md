@@ -24,6 +24,9 @@ If already cloned: `git pull --ff-only && python3 tools/gaia_net.py pipeline`.
 
 See [network runbook](docs/NETWORK_RUNBOOK.md) for full wired/firmware/ATT boot sequence.
 
+## Safety-critical cold-start ordering
+Reset the AT&T edge and restore household devices first. Provision the R6080 by direct Ethernet while its WAN is **physically unplugged**; only connect Netgear WAN to AT&T after moving/acknowledging Netgear LAN onto 10.77.10.1. This prevents same-subnet WAN/LAN conflicts.
+
 ## Non-negotiable invariant
 The local Ethernet service fabric survives WAN loss. WAN is for outbound connectivity and consented private remote access. A replacement machine is joined by inventory/attestation and appropriate driver profile rather than by pretending all devices have identical hardware.
 
