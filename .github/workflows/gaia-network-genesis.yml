@@ -4,6 +4,7 @@ on:
     paths:
       - "network/**"
       - "tools/gaia_net.py"
+      - "tools/fabricd.py"
       - "tests/test_gaia_net.py"
       - "docs/NETWORK_RUNBOOK.md"
       - ".github/workflows/gaia-network-genesis.yml"
@@ -32,7 +33,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Python compilation
-        run: python3 -m py_compile tools/gaia_net.py tests/test_gaia_net.py
+        run: python3 -m py_compile tools/gaia_net.py tools/fabricd.py tests/test_gaia_net.py tests/test_fabricd.py
       - name: Executable model tests
         run: python3 -m unittest discover -s tests -v
       - name: Validate current canonical topology
@@ -48,6 +49,7 @@ jobs:
               *Path("network").rglob("*.json"),
               *Path("network").rglob("*.sh"),
               Path("tools/gaia_net.py"),
+              Path("tools/fabricd.py"),
               Path("docs/NETWORK_RUNBOOK.md"),
           ]
           patterns = [
