@@ -1,0 +1,155 @@
+{
+  "schema": "gaia.routines.v1",
+  "rule": "LAN-first/offline-capable; WAN used only for approved egress and authenticated remote access; a second WAN is available only with independent verified upstream.",
+  "uplinks": [
+    {
+      "id": "fiber",
+      "class": "WAN",
+      "interface": "TO_DISCOVER",
+      "priority": 10,
+      "independent": true,
+      "required": false,
+      "health": "tcp:1.1.1.1:443",
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "secondary",
+      "class": "WAN",
+      "interface": null,
+      "priority": 20,
+      "independent": false,
+      "required": false,
+      "health": "TO_DISCOVER",
+      "status": "ABSENT"
+    }
+  ],
+  "routine_table": [
+    {
+      "id": "R00",
+      "task": "hardware_discovery",
+      "scope": "controller",
+      "transport": "ethernet",
+      "requires": [],
+      "on_fail": "stop_and_receipt",
+      "class": "R0"
+    },
+    {
+      "id": "R10",
+      "task": "local_dns_and_clock",
+      "scope": "infra",
+      "transport": "ethernet",
+      "requires": [
+        "R00"
+      ],
+      "on_fail": "retain_local_cache",
+      "class": "R1"
+    },
+    {
+      "id": "R20",
+      "task": "device_registry",
+      "scope": "infra",
+      "transport": "ethernet",
+      "requires": [
+        "R00"
+      ],
+      "on_fail": "preserve_last_verified_snapshot",
+      "class": "R0"
+    },
+    {
+      "id": "R30",
+      "task": "local_ledger",
+      "scope": "infra",
+      "transport": "ethernet",
+      "requires": [
+        "R10",
+        "R20"
+      ],
+      "on_fail": "append_to_local_disk",
+      "class": "R1"
+    },
+    {
+      "id": "R40",
+      "task": "local_api",
+      "scope": "core",
+      "transport": "ethernet",
+      "requires": [
+        "R30"
+      ],
+      "on_fail": "restart_only_on_host",
+      "class": "R1"
+    },
+    {
+      "id": "R50",
+      "task": "uplink_health",
+      "scope": "edge",
+      "transport": "ethernet",
+      "requires": [
+        "R00"
+      ],
+      "on_fail": "keep_LAN_service_alive",
+      "class": "R0"
+    },
+    {
+      "id": "R60",
+      "task": "wan_failover",
+      "scope": "edge",
+      "transport": "secondary_WAN_if_physically_independent",
+      "requires": [
+        "R50"
+      ],
+      "on_fail": "offline_mode_not_route_blackhole",
+      "class": "R3"
+    },
+    {
+      "id": "R70",
+      "task": "tailscale_remote",
+      "scope": "private",
+      "transport": "approved_WAN",
+      "requires": [
+        "R50"
+      ],
+      "on_fail": "keep_LAN_access",
+      "class": "R3"
+    },
+    {
+      "id": "R80",
+      "task": "PXE_and_imaging",
+      "scope": "staging",
+      "transport": "ethernet",
+      "requires": [
+        "R30"
+      ],
+      "on_fail": "abort_imaging_and_preserve_disk",
+      "class": "R3"
+    },
+    {
+      "id": "R90",
+      "task": "ADAM_verify",
+      "scope": "controller",
+      "transport": "ethernet",
+      "requires": [
+        "R00",
+        "R30",
+        "R50"
+      ],
+      "on_fail": "block_production_promotion",
+      "class": "R0"
+    }
+  ],
+  "rollout": "R00->R10/R20/R50->R30->R40->R60/R70/R80->R90",
+  "policy": {
+    "automatic": [
+      "R0_observe",
+      "R1_restart_approved_local_service"
+    ],
+    "privileged": [
+      "firewall",
+      "routes",
+      "VLAN",
+      "firmware",
+      "imaging",
+      "WAN_advertisement"
+    ],
+    "privileged_requires": "local_operator_confirmation_and_receipt"
+  }
+}
