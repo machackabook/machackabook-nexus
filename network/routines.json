@@ -7,10 +7,11 @@
       "class": "WAN",
       "interface": "TO_DISCOVER",
       "priority": 10,
-      "independent": true,
+      "independent": false,
       "required": false,
       "health": "tcp:1.1.1.1:443",
-      "status": "UNVERIFIED"
+      "status": "UNVERIFIED",
+      "identity": "NOT_ATTESTED"
     },
     {
       "id": "secondary",
