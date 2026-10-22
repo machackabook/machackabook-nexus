@@ -16,9 +16,10 @@ If already cloned: `git pull --ff-only && python3 tools/gaia_net.py pipeline`.
 - `network/routines.json` — dependencies for R00–R90, always-on Ethernet, WAN status, physical failover constraints.
 - `network/binaries.lock.json` — upstream OpenWrt 25.12.2 exact R6080 image URLs and SHA-256 hashes.
 - `tools/gaia_net.py` — live observations, checks, schema proof, content-addressed receipts, source verification.
+- `tools/fabricd.py` — actual loopback HTTP health and routine API available when WAN is down (`python3 tools/fabricd.py`).
 - `network/templates/r6080_phase1.sh` — board-guarded local Phase 1 UCI change with rollback timer.
 - `network/templates/gaia-network-sentinel.service` — Linux always-on observer (optional host installation).
-- `tests/test_gaia_net.py` — executable guard tests.
+- `tests/test_gaia_net.py`, `tests/test_fabricd.py` — executable validation and real HTTP loopback tests.
 - `.github/workflows/gaia-network-genesis.yml` — PR proof gates; protected manually started local preparation.
 
 See [network runbook](docs/NETWORK_RUNBOOK.md) for full wired/firmware/ATT boot sequence.
