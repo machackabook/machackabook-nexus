@@ -7,7 +7,7 @@ ConditionPathExists=/opt/gaia-network/tools/gaia_net.py
 [Service]
 Type=simple
 WorkingDirectory=/opt/gaia-network
-ExecStart=/usr/bin/python3 /opt/gaia-network/tools/gaia_net.py watch --interval 60
+ExecStart=/usr/bin/python3 /opt/gaia-network/tools/fabricd.py --interval 60
 Restart=always
 RestartSec=20
 DynamicUser=yes
