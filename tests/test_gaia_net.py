@@ -41,7 +41,7 @@ class NetworkGenesisTests(unittest.TestCase):
             self.check()
 
     def test_port_collision_rejected(self):
-        self.site["ports"][1]["port"] = "WAN"
+        self.site["ports"][1]["port"] = "LAN1"
         self.site["ports"][1]["device"] = "ATT-FIBER"
         with self.assertRaises(AssertionError):
             self.check()
