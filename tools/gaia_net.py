@@ -102,7 +102,14 @@ def validate(site=None, routines=None, binaries=None):
         assert b["board"] == site["edge"]["expected_board"]
         assert len(b["sha256"]) == 64 and all(c in "0123456789abcdef" for c in b["sha256"])
         assert b["auto_flash"] is False
+    for a in binaries["flasher_assets"]:
+        u = urllib.parse.urlparse(a["url"])
+        assert u.scheme == "https" and u.netloc == "github.com"
+        assert u.path.startswith("/jclehner/nmrpflash/releases/download/v0.9.27/")
+        assert a["auto_flash"] is False
+        assert len(a["sha256"]) == 64 and all(c in "0123456789abcdef" for c in a["sha256"])
     return {"zones": len(zones), "routine_order": order, "binaries": len(binaries["artifacts"]),
+            "flasher_distributions": len(binaries["flasher_assets"]),
             "hardware_applicable": False, "production_verified": False}
 
 
@@ -217,11 +224,20 @@ def uplink_status():
 
 def download_image(kind):
     lock = read_json("network/binaries.lock.json")
-    matches = [a for a in lock["artifacts"] if a["role"] == kind]
+    matches = [a for a in (lock["artifacts"] + lock["flasher_assets"])
+               if a["role"] == kind]
     if len(matches) != 1:
-        raise GateError("Image role not pinned: " + kind)
+        raise GateError("Binary role not pinned: " + kind)
     item = matches[0]
     validate()
+    if kind.startswith("nmrpflash-"):
+        current_os = platform.system()
+        current_arch = platform.machine().lower()
+        if item["platform"] != current_os:
+            raise GateError("Flasher package does not match detected operating system")
+        if current_os == "Linux" and current_arch not in ("x86_64", "amd64"):
+            raise GateError("This pinned Linux flasher only supports x86_64")
+    # Fetch only the approved exact URLs; SHA-256 checks remain mandatory.
     target_dir = BUILD / "downloads"
     target_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     target = target_dir / item["url"].split("/")[-1]
@@ -236,7 +252,7 @@ def download_image(kind):
             dest.write(chunk)
     if digest.hexdigest() != item["sha256"]:
         part.unlink(missing_ok=True)
-        raise GateError("Firmware SHA-256 mismatch: source rejected")
+        raise GateError("Binary SHA-256 mismatch: source rejected")
     part.replace(target)
     sha = receipt("verified_binary_download", {"role": kind, "sha256": digest.hexdigest(),
                                                 "name": target.name, "flashed": False})
@@ -289,7 +305,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="GAIA Network Genesis (no automatic destructive operations)")
     p.add_argument("action", choices=("validate", "discover", "plan", "pipeline", "watch",
                                      "download", "stage-router"))
-    p.add_argument("--kind", choices=("factory", "sysupgrade"), default="factory")
+    p.add_argument("--kind", choices=("factory", "sysupgrade", "nmrpflash-linux",
+                                      "nmrpflash-windows", "nmrpflash-macos"), default="factory")
     p.add_argument("--interval", type=int, default=60)
     a = p.parse_args(argv)
     try:
