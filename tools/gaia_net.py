@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "network" / "build"
+BUILD = Path(os.environ.get("GAIA_STATE_DIR", str(ROOT / "network" / "build")))
 
 
 class GateError(Exception):
