@@ -16,7 +16,7 @@ State: DRAFT, not production-verified. Security: INTERNAL. Origin: NEXUS://0.0.0
 2. Leave the Netgear blue WAN **UNPLUGGED** while its LAN still uses factory 192.168.1.1/24.
 3. Netgear LAN 1 → dedicated, authorized Linux controller Ethernet NIC.
 4. Confirm exact R6080 board; install OpenWrt via direct Ethernet only if needed; configure and ACK Netgear LAN 10.77.10.1.
-5. **Only now** connect AT&T Fiber LAN port 1 → Netgear blue WAN; verify its distinct project-side route.
+5. **Only now**, after verifying the AT&T LAN is actually 192.168.1.0/24 with gateway 192.168.1.254, connect AT&T Fiber LAN port 1 → Netgear blue WAN; verify its distinct project-side route. If the reset AT&T subnet differs, STOP and update the reviewed source and firewall rule before cabling WAN.
 6. Netgear LAN 2 → managed VLAN switch *only after* capability discovery.
 7. Netgear LAN 3 → local maintenance console, if available.
 8. Netgear LAN 4 → isolated staging host, if available.
@@ -52,7 +52,7 @@ Optional live local API: `python3 tools/fabricd.py --port 8877` then GET `http:/
 This is real host observation; no interface state is invented.
 
 ## Factory reset vs firmware selection
-On an R6080 running stock Netgear firmware, first verify the case label and bootloader/recovery path. The documented OpenWrt installation uses **nmrpflash on a directly attached Ethernet host**. Use only the exact pinned factory image and verify SHA-256. Never send the sysupgrade image as a factory install, and never blindly use `sysupgrade` on an unknown device.
+On an R6080 running stock Netgear firmware, first verify the case label and bootloader/recovery path. The manifest additionally pins nmrpflash v0.9.27 platform ZIP files with their published SHA-256 digests. On x86_64 Linux the verified, non-executing download is `python3 tools/gaia_net.py download --kind nmrpflash-linux`. Match the operator OS/architecture; never execute a ZIP as if it were a binary. The documented OpenWrt installation uses **nmrpflash on a directly attached Ethernet host**. Use only the exact pinned factory image and verify SHA-256. Never send the sysupgrade image as a factory install, and never blindly use `sysupgrade` on an unknown device.
 
 OpenWrt R6080 page: https://openwrt.org/toh/netgear/r6080
 Pinned source file list: network/binaries.lock.json
