@@ -16,6 +16,12 @@ BOARD="$(ubus -S call system board | jsonfilter -e '@.board_name')"
   echo "BLOCKED: unexpected board $BOARD" >&2
   exit 4
 }
+# Avoid same-subnet dual-homing while LAN still has the factory address.
+WAN_UP="$(ubus -S call network.interface.wan status 2>/dev/null | jsonfilter -e '@.up' || true)"
+[ "$WAN_UP" != "true" ] || {
+  echo "BLOCKED: unplug AT&T cable from Netgear WAN before LAN bootstrap" >&2
+  exit 7
+}
 [ -r /etc/config/network ] && [ -r /etc/config/firewall ] && [ -r /etc/config/dhcp ] || exit 5
 uci -q get network.lan >/dev/null || { echo "Missing lan section" >&2; exit 6; }
 uci -q get network.wan >/dev/null || { echo "Missing wan section" >&2; exit 6; }
