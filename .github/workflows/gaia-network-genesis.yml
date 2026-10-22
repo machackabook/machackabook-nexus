@@ -1,0 +1,85 @@
+name: GAIA Network Genesis — evidence-first
+on:
+  pull_request:
+    paths:
+      - "network/**"
+      - "tools/gaia_net.py"
+      - "tests/test_gaia_net.py"
+      - "docs/NETWORK_RUNBOOK.md"
+      - ".github/workflows/gaia-network-genesis.yml"
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Validate remotely, or prepare artifacts on a dedicated local runner"
+        required: true
+        default: plan
+        type: choice
+        options:
+          - plan
+          - prepare
+permissions:
+  contents: read
+concurrency:
+  group: gaia-network-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  proof-gates:
+    name: Validate desired state, hashes, dependency graph, shell syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Python compilation
+        run: python3 -m py_compile tools/gaia_net.py tests/test_gaia_net.py
+      - name: Executable model tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate current canonical topology
+        run: python3 tools/gaia_net.py validate
+      - name: Validate router stage script
+        run: sh -n network/templates/r6080_phase1.sh
+      - name: Scan tracked files for common forbidden secret markers
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          files = [
+              *Path("network").rglob("*.json"),
+              *Path("network").rglob("*.sh"),
+              Path("tools/gaia_net.py"),
+              Path("docs/NETWORK_RUNBOOK.md"),
+          ]
+          patterns = [
+              r"-----BEGIN (?:RSA|EC|OPENSSH|PRIVATE) PRIVATE KEY-----",
+              r"gh[pousr]_[A-Za-z0-9_]{30,}",
+              r"sk-proj-[A-Za-z0-9_-]{20,}",
+          ]
+          for p in files:
+              if p.exists():
+                  content = p.read_text(errors="replace")
+                  for pat in patterns:
+                      if re.search(pat, content):
+                          raise SystemExit("Secrets gate failed in " + str(p))
+          print("Basic marker scan passed; not a comprehensive secret audit.")
+          PY
+
+  physical-prepare:
+    name: Local wired discovery and read-only stage (never flashes)
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'prepare' }}
+    needs: proof-gates
+    runs-on: [self-hosted, Linux, X64, gaia-network]
+    timeout-minutes: 15
+    # Configure environment protection according to the GitHub plan;
+    # do not attach this runner to public repositories or untrusted PRs.
+    environment: gaia-network-staging
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Ground observations in the physical host
+        run: python3 tools/gaia_net.py pipeline
+      - name: Stage guarded router script and evidence receipt
+        run: python3 tools/gaia_net.py stage-router
+      - name: Report
+        run: echo "R3 physical router apply and WAN gateway reset still require explicit local approval. Stage is NOT deployment."
