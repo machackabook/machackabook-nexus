@@ -36,7 +36,7 @@ def routine_state():
             "id": r["id"], "depends_on": r["requires"],
             "class": r["class"],
             "implementation": (
-                "ACTIVE_LOCAL" if r["id"] in ("R00", "R30", "R40", "R50")
+                "ACTIVE_LOCAL" if (r["id"] in ("R00", "R40", "R50") or (r["id"] == "R30" and (net.BUILD / "ledger.jsonl").exists()))
                 else "DESIRED_NOT_YET_DEPLOYED"
             )
         } for r in manifest["routine_table"]],
