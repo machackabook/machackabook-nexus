@@ -12,13 +12,11 @@ Restart=always
 RestartSec=20
 DynamicUser=yes
 StateDirectory=gaia-network
+Environment=GAIA_STATE_DIR=/var/lib/gaia-network
 ProtectSystem=strict
 ProtectHome=yes
 NoNewPrivileges=yes
 PrivateTmp=yes
-# network/build must be writable via dedicated service state permissions; otherwise
-# install this sample only after changing BUILD to /var/lib/gaia-network.
-ReadWritePaths=/opt/gaia-network/network/build
 
 [Install]
 WantedBy=multi-user.target
