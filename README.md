@@ -1,0 +1,29 @@
+# GAIA / NEXUS — Network Genesis
+**Private infrastructure-as-code controller · TDOC-GOD-NETWORK-20261022-0001-v1.0**
+
+One GitHub repository controls *desired state*, dynamic routine ordering, verified source manifests, execution receipts, and phased hardware provisioning for new or rebuilt physical networks.
+
+This is a **working, fail-closed Phase 0/1 implementation**, not a claim that your AT&T gateway or Netgear router has already been reset/configured.
+
+## Run the wired host audit — one command
+```bash
+gh repo clone machackabook/machackabook-nexus && cd machackabook-nexus && python3 tools/gaia_net.py pipeline
+```
+If already cloned: `git pull --ff-only && python3 tools/gaia_net.py pipeline`.
+
+## Source-of-truth files
+- `network/site.json` — AT&T household edge, R6080 physical links, 11 target zones, planned device identities.
+- `network/routines.json` — dependencies for R00–R90, always-on Ethernet, WAN status, physical failover constraints.
+- `network/binaries.lock.json` — upstream OpenWrt 25.12.2 exact R6080 image URLs and SHA-256 hashes.
+- `tools/gaia_net.py` — live observations, checks, schema proof, content-addressed receipts, source verification.
+- `network/templates/r6080_phase1.sh` — board-guarded local Phase 1 UCI change with rollback timer.
+- `network/templates/gaia-network-sentinel.service` — Linux always-on observer (optional host installation).
+- `tests/test_gaia_net.py` — executable guard tests.
+- `.github/workflows/gaia-network-genesis.yml` — PR proof gates; protected manually started local preparation.
+
+See [network runbook](docs/NETWORK_RUNBOOK.md) for full wired/firmware/ATT boot sequence.
+
+## Non-negotiable invariant
+The local Ethernet service fabric survives WAN loss. WAN is for outbound connectivity and consented private remote access. A replacement machine is joined by inventory/attestation and appropriate driver profile rather than by pretending all devices have identical hardware.
+
+**Promotion state: DRAFT / L1 observed, NOT L5 production.** All eleven VLANs remain planned until the physical managed-switch and router hardware are verified.
