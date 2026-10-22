@@ -185,15 +185,28 @@ def uplink_status():
     states = []
     for u in policy:
         iface = u.get("interface")
+        inferred = False
+        if iface == "TO_DISCOVER" and u["id"] == "fiber":
+            # Observe exactly one OS default route. This does NOT prove it is
+            # physically AT&T fiber, or that the host has independent WAN.
+            candidates = {route.get("interface") for route in observed["default_routes"]
+                          if route.get("interface")}
+            if len(candidates) == 1:
+                iface = next(iter(candidates))
+                inferred = True
         if not iface or iface == "TO_DISCOVER":
-            states.append({"id": u["id"], "state": "UNCONFIGURED", "priority": u["priority"]})
+            states.append({"id": u["id"], "state": "UNCONFIGURED", "priority": u["priority"],
+                           "physical_identity_verified": False})
             continue
         link = next((x for x in observed["ethernet_links"] if x["name"] == iface), None)
         if not link:
-            states.append({"id": u["id"], "state": "ABSENT", "priority": u["priority"]})
+            states.append({"id": u["id"], "state": "ABSENT", "priority": u["priority"],
+                           "physical_identity_verified": False})
             continue
         check = probe(iface)
         states.append({"id": u["id"], "state": check["result"],
+                       "interface": iface, "inferred_default_route": inferred,
+                       "physical_identity_verified": False,
                        "link_state": link["state"], "priority": u["priority"],
                        "independent_uplink_declared": u["independent"]})
     return {"uplinks": states, "local_ethernet_available": any(
