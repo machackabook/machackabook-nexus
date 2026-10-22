@@ -12,13 +12,16 @@ State: DRAFT, not production-verified. Security: INTERNAL. Origin: NEXUS://0.0.0
 - R6080 has one built-in WAN port. Other computers need separate, provisioned WAN/LTE interfaces to be multihomed; no blanket route injection.
 
 ## Canonical wiring contract (first phase only)
-1. AT&T Fiber gateway LAN port 1 → Netgear R6080 blue WAN.
-2. Netgear LAN 1 → dedicated, authorized Linux controller Ethernet NIC.
-3. Netgear LAN 2 → managed VLAN switch *only after* capability discovery.
-4. Netgear LAN 3 → local maintenance console, if available.
-5. Netgear LAN 4 → isolated staging host, if available.
-6. Protected household phones/TV remain on AT&T native LAN, not on project Netgear.
-7. The management controller must remain accessible by a local, direct Ethernet connection independent of an internet login.
+1. Complete AT&T gateway reset first; verify native household Wi-Fi and the three protected devices independently.
+2. Leave the Netgear blue WAN **UNPLUGGED** while its LAN still uses factory 192.168.1.1/24.
+3. Netgear LAN 1 → dedicated, authorized Linux controller Ethernet NIC.
+4. Confirm exact R6080 board; install OpenWrt via direct Ethernet only if needed; configure and ACK Netgear LAN 10.77.10.1.
+5. **Only now** connect AT&T Fiber LAN port 1 → Netgear blue WAN; verify its distinct project-side route.
+6. Netgear LAN 2 → managed VLAN switch *only after* capability discovery.
+7. Netgear LAN 3 → local maintenance console, if available.
+8. Netgear LAN 4 → isolated staging host, if available.
+9. Protected household phones/TV remain on AT&T native LAN, not on project Netgear.
+10. The management controller must remain accessible by direct Ethernet independent of an internet login.
 
 ## Execution order: always start from physical proof
 | Stage | File | Evidence | Recovery |
